@@ -1,0 +1,2 @@
+Static C++ library for banking operations.
+Provides Account and Transaction classes with validation.

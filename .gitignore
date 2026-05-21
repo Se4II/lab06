@@ -1,0 +1,19 @@
+# Build
+build/
+_build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.a
+*.o
+
+# Coverage
+*.gcda
+*.gcno
+coverage/
+*.info
+
+# IDE
+.vscode/
+*.swp

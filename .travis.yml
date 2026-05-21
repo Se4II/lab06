@@ -1,0 +1,47 @@
+language: cpp
+
+matrix:
+  include:
+    - os: linux
+      compiler: gcc
+      env: PACKAGE=DEB
+    - os: linux
+      compiler: gcc
+      env: PACKAGE=RPM
+    - os: osx
+      compiler: clang
+      env: PACKAGE=DragNDrop
+
+addons:
+  apt:
+    packages: [cmake, cmake-data, rpm]
+
+install:
+  - git submodule update --init --recursive
+
+script:
+  - cmake -H. -B_build -DBUILD_TESTS=ON
+  - cmake --build _build
+  - if [ "$BUILD_TESTS" = "ON" ]; then
+      cd _build && ctest --output-on-failure && cd ..;
+    fi
+
+# Сборка пакетов ТОЛЬКО для тегированных коммитов
+after_success:
+  - if [[ -n "$TRAVIS_TAG" ]]; then
+      cmake -H. -B_build -DCPACK_GENERATOR=$PACKAGE;
+      cmake --build _build --target package;
+      ls -la _build/*.tar.gz _build/*.deb _build/*.rpm _build/*.dmg 2>/dev/null || true;
+    fi
+
+deploy:
+  provider: releases
+  api_key: $GITHUB_TOKEN
+  file_glob: true
+  file: _build/banking-*
+  skip_cleanup: true
+  on:
+    tags: true
+
+notifications:
+  email: false
