@@ -1,0 +1,31 @@
+version: 0.1.0.{build}
+
+image: Visual Studio 2019
+
+platform:
+  - x64
+
+configuration:
+  - Release
+
+install:
+  - git submodule update --init --recursive
+
+build_script:
+  - cmake -H. -B_build -DCPACK_GENERATOR=WIX
+  - cmake --build _build --config Release
+  - cmake --build _build --target package --config Release
+
+artifacts:
+  - path: _build\*.msi
+    name: banking_installer
+
+deploy:
+  provider: GitHub
+  auth_token:
+    secure: $GITHUB_TOKEN
+  artifact: banking_installer
+  draft: false
+  prerelease: false
+  on:
+    appveyor_repo_tag: true
